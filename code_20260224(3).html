@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>我的云端作品集</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+body{background:#f5f7fa;padding:30px 20px;max-width:1100px;margin:0 auto auto;color:#333}
+header{text-align:center;margin-bottom:35px}
+h1{font-size:28px;margin-bottom:8px}
+.subtitle{color:#666;font-size:15px}
+.upload-card{background:#fff;border-radius:16px;padding:25px;text-align:center;box-shadow:0 2px 12px rgba(0,0,0,0.05);margin-bottom:40px}
+.upload-btn{display:inline-block;padding:12px 24px;background:#409eff;color:#fff;border-radius:8px;cursor:pointer;margin:0 8px 10px 0}
+.upload-btn:hover{background:#338eef}
+#fileImg,#fileVideo{display:none}
+.section{margin-bottom:50px}
+.section-title{font-size:20px;margin-bottom:20px;padding-bottom:10px;border-bottom:1px solid #eee}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:20px}
+.item{background:#fff;border-radius:12px;overflow:hidden;box-shadow:0 2px 8px rgba(0,0,0,0.05)}
+.item img,.item video{width:100%;height:200px;object-fit:cover;display:block}
+.item video{background:#000;object-fit:contain}
+.info{padding:12px 15px;font-size:14px;color:#555}
+.del{margin-top:8px;padding:6px 10px;background:#ff4d4f;color:#fff;border:none;border-radius:6px;cursor:pointer;font-size:13px}
+footer{text-align:center;color:#999;font-size:13px;margin-top:60px}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>我的云端作品集</h1>
+  <p class="subtitle">图片 & 视频 · 永久保存 · 公开访问</p>
+</header>
+
+<div class="upload-card">
+  <label class="upload-btn" for="fileImg">📷 上传图片</label>
+  <label class="upload-btn" for="fileVideo">🎥 上传视频</label>
+  <input type="file" id="fileImg" accept="image/*">
+  <input type="file" id="fileVideo" accept="video/*">
+</div>
+
+<div class="section">
+  <h2 class="section-title">我的图片</h2>
+  <div class="grid" id="imgList"></div>
+</div>
+
+<div class="section">
+  <h2 class="section-title">我的视频</h2>
+  <div class="grid" id="videoList"></div>
+</div>
+
+<footer>© 2026 我的云端永久作品集</footer>
+
+<script>
+const imgList = document.getElementById('imgList');
+const videoList = document.getElementById('videoList');
+
+// 读取本地保存
+function loadAll() {
+  imgList.innerHTML = localStorage.getItem('myImgs') || '';
+  videoList.innerHTML = localStorage.getItem('myVideos') || '';
+  bindDel();
+}
+
+// 保存到本地永久存储
+function saveImgs() {
+  localStorage.setItem('myImgs', imgList.innerHTML);
+}
+function saveVideos() {
+  localStorage.setItem('myVideos', videoList.innerHTML);
+}
+
+// 上传图片
+document.getElementById('fileImg').addEventListener('change', e => {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    const html = `
+    <div class="item">
+      <img src="${reader.result}">
+      <div class="info">
+        图片作品
+        <button class="del" onclick="del(this)">删除</button>
+      </div>
+    </div>`;
+    imgList.insertAdjacentHTML('afterbegin', html);
+    saveImgs();
+    bindDel();
+  };
+  reader.readAsDataURL(file);
+});
+
+// 上传视频
+document.getElementById('fileVideo').addEventListener('change', e => {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    const html = `
+    <div class="item">
+      <video controls src="${reader.result}"></video>
+      <div class="info">
+        视频作品
+        <button class="del" onclick="del(this)">删除</button>
+      </div>
+    </div>`;
+    videoList.insertAdjacentHTML('afterbegin', html);
+    saveVideos();
+    bindDel();
+  };
+  reader.readAsDataURL(file);
+});
+
+// 删除
+function del(el) {
+  const item = el.closest('.item');
+  const parent = item.parentElement;
+  item.remove();
+  parent.id === 'imgList' ? saveImgs() : saveVideos();
+}
+function bindDel() {
+  document.querySelectorAll('.del').forEach(b => b.onclick = () => del(b));
+}
+
+// 页面打开就加载
+loadAll();
+</script>
+</body>
+</html>
